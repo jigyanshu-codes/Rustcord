@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Installs or uninstalls Serein for the current Windows user without elevation.
+Installs or uninstalls RustCord for the current Windows user without elevation.
 Preserves write permissions for seamless in-app autoupdates.
 #>
 param(

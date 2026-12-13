@@ -2194,7 +2194,9 @@ impl Desktop {
 		messaging.build = ui::design::Build {
 			channel: if cfg!(debug_assertions) {
 				ui::design::Channel::Dev
-			} else if option_env!("RUSTCORD_CHANNEL").or(option_env!("SEREIN_CHANNEL")) == Some("nightly") {
+			} else if option_env!("RUSTCORD_CHANNEL").or(option_env!("SEREIN_CHANNEL"))
+				== Some("nightly")
+			{
 				ui::design::Channel::Nightly
 			} else {
 				ui::design::Channel::Stable
@@ -5768,10 +5770,21 @@ impl Desktop {
 				],
 			);
 			for (rustcord_setting, serein_setting, scope) in [
-				("RUSTCORD_MEMBER_DIAGNOSTICS", "SEREIN_MEMBER_DIAGNOSTICS", "members"),
-				("RUSTCORD_GATEWAY_DIAGNOSTICS", "SEREIN_GATEWAY_DIAGNOSTICS", "gateway"),
+				(
+					"RUSTCORD_MEMBER_DIAGNOSTICS",
+					"SEREIN_MEMBER_DIAGNOSTICS",
+					"members",
+				),
+				(
+					"RUSTCORD_GATEWAY_DIAGNOSTICS",
+					"SEREIN_GATEWAY_DIAGNOSTICS",
+					"gateway",
+				),
 			] {
-				if std::env::var_os(rustcord_setting).or_else(|| std::env::var_os(serein_setting)).as_deref() == Some(std::ffi::OsStr::new("1")) {
+				if std::env::var_os(rustcord_setting)
+					.or_else(|| std::env::var_os(serein_setting))
+					.as_deref() == Some(std::ffi::OsStr::new("1"))
+				{
 					use std::io::Write;
 					// One extra fixed-label terminal line per enabled scope; closed stderr is OK.
 					let _ = writeln!(

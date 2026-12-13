@@ -1,0 +1,9 @@
+[Flatpak Ref]
+Name=io.github.rustcord
+Branch=master
+Title=RustCord
+Comment=Fast, secure and lightweight native Discord client
+Icon=https://jigyanshu-codes.github.io/Rustcord/icons/rustcord.png
+Url=https://jigyanshu-codes.github.io/Rustcord/flatpak/repo
+RuntimeRepo=https://flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false
