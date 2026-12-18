@@ -213,7 +213,9 @@ impl Worker {
 				if voice_diag {
 					match &result {
 						Ok(()) => eprintln!("[RustCord voice Screen] capture_stopped=ok"),
-						Err(reason) => eprintln!("[RustCord voice Screen] capture_stopped={reason}"),
+						Err(reason) => {
+							eprintln!("[RustCord voice Screen] capture_stopped={reason}")
+						}
 					}
 				}
 				let _ = complete.try_send(result);

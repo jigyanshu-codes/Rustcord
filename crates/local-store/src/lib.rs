@@ -291,8 +291,8 @@ fn create_data_dir(root: &Path) -> Result<()> {
 
 /// Shared root for local application data. Developers may select an isolated absolute path.
 pub fn data_dir() -> std::result::Result<PathBuf, StoreError> {
-	let env_override = std::env::var_os("RUSTCORD_DATA_DIR")
-		.or_else(|| std::env::var_os("SEREIN_DATA_DIR"));
+	let env_override =
+		std::env::var_os("RUSTCORD_DATA_DIR").or_else(|| std::env::var_os("SEREIN_DATA_DIR"));
 	resolve_data_dir(env_override, default_data_dir())
 }
 

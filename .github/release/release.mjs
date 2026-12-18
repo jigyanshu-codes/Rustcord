@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -15,19 +14,6 @@ assert(['nightly', 'production'].includes(channel), 'Choose nightly or productio
 const planPath = 'target/release-plan.json';
 const plan = mode === 'publish' ? JSON.parse(readFileSync(planPath, 'utf8')) : null;
 if (plan) assert.equal(channel, plan.channel, 'Release channel changed');
-const tapRepo = 'ViceVerse-cz/homebrew-serein';
-const caskPath = 'Casks/serein.rb';
-const tapToken = process.env.HOMEBREW_TAP_TOKEN;
-if (plan) assert(tapToken, 'HOMEBREW_TAP_TOKEN is required to publish the Homebrew cask');
-
-function checkTapAccess() {
-  const push = execFileSync('gh', ['api', `repos/${tapRepo}`, '--jq', '.permissions.push'], {
-    encoding: 'utf8', env: { ...process.env, GH_TOKEN: tapToken },
-  }).trim();
-  assert.equal(push, 'true', `HOMEBREW_TAP_TOKEN cannot push to ${tapRepo}`);
-}
-
-// A rerun after a failed cask update must not try to publish the release a second time.
 function releaseExists() {
   try {
     execFileSync('gh', ['release', 'view', plan.gitTag], { stdio: 'ignore' });
@@ -37,32 +23,6 @@ function releaseExists() {
   }
 }
 const resumed = plan !== null && releaseExists();
-if (plan && !resumed) checkTapAccess();
-
-// The cask lives in its own tap repository so users do not clone this one. The tap file is the
-// single source of truth; releases only rewrite its version and checksum.
-function publishCask() {
-  const asset = `release-assets/serein-${plan.gitTag}-macOS-ARM64.zip`;
-  const checksum = createHash('sha256').update(readFileSync(asset)).digest('hex');
-  const gh = args => execFileSync('gh', args, {
-    encoding: 'utf8', env: { ...process.env, GH_TOKEN: tapToken },
-  });
-  const endpoint = `repos/${tapRepo}/contents/${caskPath}`;
-  const current = JSON.parse(gh(['api', `${endpoint}?ref=main`]));
-  const source = Buffer.from(current.content, 'base64').toString('utf8');
-  assert.match(source, /^  version "[^"]+"$/m, 'Cannot locate Homebrew cask version');
-  assert.match(source, /^  sha256 "[0-9a-f]{64}"$/m, 'Cannot locate Homebrew cask checksum');
-  const updated = source
-    .replace(/(^  version ")[^"]+("$)/m, `$1${plan.version}$2`)
-    .replace(/(^  sha256 ")[^"]+("$)/m, `$1${checksum}$2`);
-  if (updated === source) return;
-  gh([
-    'api', endpoint, '--method', 'PUT',
-    '--field', `message=chore(release): update cask for ${plan.version}`,
-    '--field', `content=${Buffer.from(updated).toString('base64')}`,
-    '--field', `sha=${current.sha}`, '--field', 'branch=main',
-  ]);
-}
 const conventional = { preset: 'conventionalcommits' };
 const plugins = [
   [require.resolve('@semantic-release/commit-analyzer'), conventional],
@@ -79,7 +39,7 @@ if (plan && channel === 'production') {
       successComment: false,
       failComment: false,
       releasedLabels: false,
-      releaseNameTemplate: 'Serein <%= nextRelease.version %>',
+      releaseNameTemplate: 'RustCord <%= nextRelease.version %>',
     }],
   );
 }
@@ -93,6 +53,7 @@ const result = nightlyUnchanged ? null : mode === 'publish' && (channel === 'nig
   ? { nextRelease: { version: plan.stableVersion, gitHead: plan.gitHead } }
   : await semanticRelease({
     branches: ['main'],
+    repositoryUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}.git`,
     tagFormat: 'v${version}',
     plugins,
     dryRun: mode === 'plan' || channel === 'nightly',
@@ -126,12 +87,11 @@ if (mode === 'plan') {
       const assets = readdirSync('release-assets')
         .map(name => `release-assets/${name}`);
       execFileSync('gh', ['release', 'create', plan.gitTag, ...assets,
-        '--target', plan.gitHead, '--title', `Serein ${plan.version}`,
+        '--target', plan.gitHead, '--title', `RustCord ${plan.version}`,
         '--notes-file', 'target/release-notes.md', '--prerelease', '--latest=false', '--draft'],
       { stdio: 'inherit' });
     }
     execFileSync('gh', ['release', 'edit', plan.gitTag, '--draft=false', '--prerelease', '--latest=false'],
     { stdio: 'inherit' });
   }
-  publishCask();
 }

@@ -14,7 +14,7 @@ on:
       - 'Cargo.lock'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   macos-universal:
@@ -99,16 +99,3 @@ jobs:
           path: dist/packages/*
           if-no-files-found: error
           retention-days: 14
-
-      - name: Publish to GitHub Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="v0.1.0"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/packages/* --clobber
-          else
-            gh release create "$TAG" dist/packages/* \
-              --title "RustCord $TAG" \
-              --notes "Official native packages for RustCord."
-          fi
