@@ -47,30 +47,13 @@
 
 ## Downloads and Packages
 
-Official pre-compiled binaries are published on [GitHub Releases (v0.1.0)](https://github.com/jigyanshu-codes/Rustcord/releases/tag/v0.1.0):
+Download RustCord releases maintained by [Jigyanshu](https://github.com/jigyanshu-codes) from [GitHub Releases](https://github.com/jigyanshu-codes/Rustcord/releases). Check the listed assets for your OS and CPU.
 
-### <img src="https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black" height="18" /> Linux (Universal & Distributions)
+- **Windows:** x64 and ARM64 installer and portable ZIP.
+- **macOS:** separate Intel and Apple Silicon ZIPs. Builds without a Developer ID signature and notarization are for manual installation; the macOS in-app updater requires matching, trusted signatures.
+- **Linux:** x64 AppImage, Flatpak bundle, and distribution-labelled DEB, RPM, and Arch packages. Update a distribution package by installing its newer release package.
 
-- **[Direct Download: Universal AppImage (.AppImage)](https://github.com/jigyanshu-codes/Rustcord/releases/download/v0.1.0/rustcord-0.1.0-Linux-X64.AppImage)** &mdash; Works on all Linux distributions (Ubuntu, Fedora, Arch, Debian, Mint).
-  ```bash
-  chmod +x rustcord-0.1.0-Linux-X64.AppImage
-  ./rustcord-0.1.0-Linux-X64.AppImage
-  ```
-- **[Direct Download: Ubuntu / Debian (.deb)](https://github.com/jigyanshu-codes/Rustcord/releases/download/v0.1.0/rustcord-development-Linux-ubuntu-26.04-rustcord_0.1.0-1_amd64.deb)** &mdash; Native deb package for Ubuntu 24.04/26.04, Debian 12+, and Linux Mint:
-  ```bash
-  sudo dpkg -i rustcord_*_amd64.deb
-  sudo apt-get install -f
-  ```
-
-### <img src="https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=windows&logoColor=white" height="18" /> Windows (x86_64)
-
-- **[Direct Download: Windows Portable (.zip)](https://github.com/jigyanshu-codes/Rustcord/releases/download/v0.1.0/rustcord-v0.1.0-windows-x86_64.zip)** &mdash; Extract and run `rustcord.exe` directly.
-- **Installer (`Setup.exe`)**: Installs to `%LOCALAPPDATA%\Programs\RustCord`, configures Start Menu shortcuts and native toast notifications.
-
-### <img src="https://img.shields.io/badge/macOS-000000?style=flat-square&logo=apple&logoColor=white" height="18" /> macOS (Apple Silicon & Intel)
-
-- **[Download macOS Universal Bundle (.zip)](https://github.com/jigyanshu-codes/Rustcord/releases/tag/v0.1.0)** &mdash; Native Universal 2 application (`RustCord.app`) supporting both **Intel (x86_64)** and **Apple Silicon (M1/M2/M3/M4 / ARM64)** Macs.
-- Standalone Intel-only (`x86_64`) and Apple Silicon (`arm64`) archives also provided under [Releases](https://github.com/jigyanshu-codes/Rustcord/releases/tag/v0.1.0).
+Stable and nightly releases each include `SHA256SUMS.txt`. Nightlies are listed as prereleases and do not replace the latest stable release.
 
 ---
 
@@ -145,4 +128,4 @@ RustCord is licensed under either of:
 - **MIT License** ([LICENSE-MIT](LICENSE-MIT))
 - **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE))
 
-at your option.
+at your option. Existing upstream and third-party copyright and license notices are retained.

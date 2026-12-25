@@ -1674,7 +1674,8 @@ async fn run_session(
 		"members",
 		std::env::var_os("RUSTCORD_MEMBER_DIAGNOSTICS")
 			.or_else(|| std::env::var_os("SEREIN_MEMBER_DIAGNOSTICS"))
-			.as_deref() == Some(std::ffi::OsStr::new("1")),
+			.as_deref()
+			== Some(std::ffi::OsStr::new("1")),
 	);
 	let mut gateway_diagnostics = Diagnostics::new(
 		"gateway",

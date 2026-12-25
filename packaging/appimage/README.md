@@ -1,7 +1,7 @@
 # Linux AppImage
 
 Download `serein-<version>-Linux-X64.AppImage` from
-[Releases](https://github.com/ViceVerse-cz/Serein/releases), keep it in a writable
+[Releases](https://github.com/jigyanshu-codes/Rustcord/releases), keep it in a writable
 directory, and make it executable:
 
 ```sh
@@ -97,7 +97,7 @@ The Ubuntu 24.04 job in `linux-packages.yml` builds the AppImage separately from
 the Ubuntu 26.04 `.deb`, then uploads the image and its `.zsync` sidecar. Both are
 included in release checksums. The packager verifies the embedded update information
 and requires a nonempty sidecar. Local artifacts use the workspace version; CI sets
-`SEREIN_RELEASE_TAG=v<version>` so both artifacts use their final published names
+`RUSTCORD_RELEASE_TAG=v<version>` so both artifacts use their final published names
 before zsync generation. The sidecar points to the absolute, versioned GitHub asset
 URL. Release publication is not performed by local packaging.
 

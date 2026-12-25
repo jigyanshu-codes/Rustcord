@@ -180,7 +180,9 @@ fn installation() -> Result<PathBuf, String> {
 			.and_then(Path::parent)
 			.and_then(Path::parent)
 			.ok_or("Run the installed RustCord.app to install updates.")?;
-		if exe.file_name().is_none_or(|name| name != "rustcord" && name != "serein")
+		if exe
+			.file_name()
+			.is_none_or(|name| name != "rustcord" && name != "serein")
 			|| exe
 				.parent()
 				.and_then(Path::file_name)
@@ -199,7 +201,9 @@ fn installation() -> Result<PathBuf, String> {
 		let root = exe
 			.parent()
 			.ok_or("Cannot locate the installed application folder.")?;
-		if exe.file_name().is_none_or(|name| name != "rustcord.exe" && name != "serein.exe")
+		if exe
+			.file_name()
+			.is_none_or(|name| name != "rustcord.exe" && name != "serein.exe")
 			|| !root.join("THIRD_PARTY_NOTICES.md").is_file()
 			|| !root.join("licenses").is_dir()
 		{
@@ -637,7 +641,7 @@ pub(super) fn unpack(
 			.and_then(|p| p.as_os_str().to_str())
 			.ok_or("Invalid package path.")?;
 		if cfg!(target_os = "macos") {
-			if top != "Serein.app" && !WINDOWS_FILES.contains(&top) {
+			if top != "RustCord.app" && !WINDOWS_FILES.contains(&top) {
 				return Err("The update contains unexpected package content.".into());
 			}
 		} else if !WINDOWS_FILES.contains(&top) {
@@ -705,15 +709,17 @@ pub(super) fn unpack(
 		}
 	}
 	if cfg!(target_os = "macos") {
-		let mac_app = if destination.join("RustCord.app/Contents/MacOS/rustcord").is_file() {
+		let mac_app = if destination
+			.join("RustCord.app/Contents/MacOS/rustcord")
+			.is_file()
+		{
 			destination.join("RustCord.app")
-		} else if destination.join("Serein.app/Contents/MacOS/serein").is_file() {
-			destination.join("Serein.app")
 		} else {
 			return Err("The update does not contain RustCord.app.".into());
 		};
 		verify_mac(&mac_app, installed)?;
-	} else if (!destination.join("rustcord.exe").is_file() && !destination.join("serein.exe").is_file())
+	} else if (!destination.join("rustcord.exe").is_file()
+		&& !destination.join("serein.exe").is_file())
 		|| !destination.join("licenses").is_dir()
 		|| !destination.join("THIRD_PARTY_NOTICES.md").is_file()
 	{
@@ -751,7 +757,7 @@ fn verify_mac(candidate: &Path, installed: &Path) -> Result<(), String> {
 			.lines()
 			.find_map(|line| line.strip_prefix("TeamIdentifier="))
 			.filter(|team| team.len() == 10 && team.bytes().all(|b| b.is_ascii_alphanumeric()))
-			.ok_or("In-app installation requires a Developer ID signed release of Serein.")?;
+			.ok_or("In-app installation requires a Developer ID signed release of RustCord.")?;
 		let identifier = text
 			.lines()
 			.find_map(|line| line.strip_prefix("Identifier="))
@@ -760,8 +766,8 @@ fn verify_mac(candidate: &Path, installed: &Path) -> Result<(), String> {
 	}
 	let old = identity(installed)?;
 	let new = identity(candidate)?;
-	if old != new || new.1 != "cz.viceverse.serein" {
-		return Err("The update was not signed by this Serein publisher.".into());
+	if old != new || new.1 != "io.github.rustcord" {
+		return Err("The update was not signed by this RustCord publisher.".into());
 	}
 	let status = Command::new("/usr/sbin/spctl")
 		.args(["--assess", "--type", "execute"])
@@ -805,7 +811,7 @@ pub(super) fn prepare_restart(
 	let _ = version;
 	#[cfg(target_os = "macos")]
 	let mut child = {
-		verify_mac(&directory.join("package/Serein.app"), installation)?;
+		verify_mac(&directory.join("package/RustCord.app"), installation)?;
 		let script = directory.join("install.sh");
 		fs::write(&script, MAC_HELPER)
 			.map_err(|_| "Cannot prepare the update helper.".to_owned())?;
@@ -894,7 +900,7 @@ pub(super) fn prepare_restart(
 		}
 		let _ = child.kill();
 		let _ = child.wait();
-		Err("The update helper did not start. Serein will remain open.".into())
+		Err("The update helper did not start. RustCord will remain open.".into())
 	}
 }
 
@@ -935,7 +941,7 @@ if ! /bin/mv "$installed" "$backup"; then
   /usr/bin/open "$installed" || true
   exit 1
 fi
-if ! /bin/mv "$stage/package/Serein.app" "$installed"; then
+if ! /bin/mv "$stage/package/RustCord.app" "$installed"; then
   /bin/mv "$backup" "$installed"
   /usr/bin/open "$installed" || true
   exit 1
@@ -1054,13 +1060,13 @@ pub(super) fn debug_check() -> Result<(), String> {
 			return Err(format!("Archive path validation accepted {path}"));
 		}
 	}
-	if safe_path("Serein.app/Contents/MacOS/serein").is_err() {
+	if safe_path("RustCord.app/Contents/MacOS/rustcord").is_err() {
 		return Err("Valid archive path rejected.".into());
 	}
 	let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 	writer
 		.start_file(
-			"Serein.app/Contents/MacOS/serein",
+			"RustCord.app/Contents/MacOS/rustcord",
 			zip::write::SimpleFileOptions::default(),
 		)
 		.map_err(|_| "Cannot create synthetic ZIP.")?;
